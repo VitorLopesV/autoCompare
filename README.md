@@ -924,49 +924,42 @@ A primeira versão do AutoCompare deverá priorizar as funcionalidades essenciai
 
 ---
 
-# 11. Decisões pendentes antes da implementação
+# 11. Decisões tomadas antes da implementação
 
-Alguns detalhes precisam ser definidos para que o comportamento do sistema seja completamente determinístico.
+Os pontos que a especificação deixava em aberto foram decididos, com valores concretos, em
+[docs/DECISOES.md](docs/DECISOES.md). Resumo:
 
 ## 11.1. Cálculos financeiros
 
-- Confirmar o método de amortização das simulações próprias, como Tabela Price.
-- Definir regras de arredondamento monetário.
-- Definir tratamento de propostas recebidas com dados incompletos.
+- Tabela Price; arredondamento em 2 casas (`HALF_UP`) só no resultado final, com a parcela arredondada primeiro.
+- Proposta recebida exige todos os campos obrigatórios; os valores informados nunca são recalculados.
 
 ## 11.2. Pontuação do Comparador
 
-- Definir os valores numéricos exatos de cada classificação.
-- Definir as faixas de preço em relação à FIPE.
-- Definir os limites de quilometragem baixa, adequada, elevada e muito elevada.
-- Definir a pontuação proporcional para os anos dos veículos.
-- Definir como normalizar a nota quando existirem critérios sem informação.
-- Definir o comportamento quando a FIPE estiver indisponível.
-- Definir como tratar empates no ranking.
+- Cada classificação vale de 0 a 100 (máxima 100, alta 75, intermediária 50, mínima 0).
+- FIPE: abaixo (menos de −2%) 100, dentro (−2% a +2%) 70, acima (até +10%) 35, muito acima 0.
+- Quilometragem por ano de uso: até 10 mil 100, até 15 mil 75, até 25 mil 50, acima 0.
+- Ano proporcional entre o mais antigo e o mais recente da comparação.
+- Critério sem informação fica fora da nota e os pesos dos demais são renormalizados.
+- Empate: mesma posição e a seguinte pula (1º, 2º, 2º, 4º).
 
 ## 11.3. Consulta FIPE
 
-- Definir a fonte de consulta.
-- Definir a periodicidade de atualização.
-- Definir como identificar versões e anos-modelo.
-- Definir o comportamento quando a consulta estiver indisponível.
+- API pública da Parallelum, conferida uma vez por dia (cada veículo, no máximo a cada 7 dias).
+- Sem correspondência confiável ou fonte fora do ar: "FIPE indisponível", sem estimar valor.
 
 ## 11.4. Atualização automática de anúncios
 
-- Definir a periodicidade das verificações.
-- Definir quais campos poderão ser atualizados automaticamente.
-- Definir o comportamento para anúncios removidos.
-- Definir as fontes compatíveis com a importação e monitoramento.
+- A cada 12 horas; só valor anunciado e disponibilidade do anúncio; anúncio removido gera evento, sem excluir nem
+  mudar o estado. Plataformas: OLX, Webmotors e iCarros.
 
 ## 11.5. Estados no Comparador
 
-- Definir se veículos vendidos, indisponíveis ou descartados aparecerão inicialmente na seleção ou somente mediante filtro.
+- Disponível e Em negociação aparecem desde o início; Vendido/Indisponível e Descartado só com o filtro ligado.
 
 ## 11.6. Histórico
 
-- Definir as regras de retenção e eventual exclusão dos eventos históricos.
-
----
+- Eventos nunca são excluídos automaticamente, nem quando o veículo é excluído.
 
 # 12. Diretriz final do produto
 
