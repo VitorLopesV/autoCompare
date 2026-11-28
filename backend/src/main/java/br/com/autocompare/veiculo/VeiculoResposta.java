@@ -1,6 +1,7 @@
 package br.com.autocompare.veiculo;
 
 import br.com.autocompare.comum.OrigemDado;
+import br.com.autocompare.fipe.FipeResposta;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -36,6 +37,7 @@ public record VeiculoResposta(
     List<String> camposAutomaticos,
     Map<String, OrigemDado> origens,
     AnuncioStatus anuncioStatus,
+    FipeResposta fipe,
     List<FotoResposta> fotos,
     OffsetDateTime criadoEm,
     OffsetDateTime atualizadoEm) {
@@ -72,6 +74,7 @@ public record VeiculoResposta(
         automaticos,
         origens,
         v.getAnuncioStatus(),
+        FipeResposta.de(v),
         fotos.stream().map(FotoResposta::de).toList(),
         v.getCriadoEm(),
         v.getAtualizadoEm());

@@ -3,6 +3,7 @@ package br.com.autocompare.veiculo;
 import br.com.autocompare.comum.NaoEncontradoException;
 import br.com.autocompare.comum.Pagina;
 import br.com.autocompare.comum.RequisicaoInvalidaException;
+import br.com.autocompare.fipe.FipeService;
 import br.com.autocompare.historico.HistoricoService;
 import br.com.autocompare.historico.OrigemAlteracao;
 import java.util.ArrayList;
@@ -25,6 +26,7 @@ public class VeiculoService {
   private final FotoRepository fotos;
   private final FotoArmazenamento armazenamento;
   private final HistoricoService historico;
+  private final FipeService fipe;
 
   @Transactional(readOnly = true)
   public Pagina<VeiculoResposta> listar(VeiculoFiltro filtro, Pageable pageable) {
@@ -50,6 +52,7 @@ public class VeiculoService {
     v.setCamposAutomaticos(camposAutomaticosValidos(entrada.camposAutomaticos()));
     v = veiculos.save(v);
     historico.registrar(v, "Cadastro", null, "Veículo cadastrado", OrigemAlteracao.MANUAL);
+    fipe.atualizar(v);
     return resposta(v);
   }
 
@@ -76,6 +79,9 @@ public class VeiculoService {
       }
     }
     v.setCamposAutomaticos(automaticos);
+    if (mudouIdentificacao(antes, depois)) {
+      fipe.atualizar(v);
+    }
     return resposta(veiculos.save(v));
   }
 
@@ -99,6 +105,12 @@ public class VeiculoService {
     veiculos.delete(v);
     veiculos.flush();
     arquivos.forEach(f -> armazenamento.apagar(f.getArquivo()));
+  }
+
+  /** Marca, modelo, versão, ano ou combustível mudaram: a FIPE precisa ser consultada de novo. */
+  private static boolean mudouIdentificacao(Map<String, Object> antes, Map<String, Object> depois) {
+    return List.of("marca", "modelo", "versao", "ano", "combustivel").stream()
+        .anyMatch(c -> !VeiculoCampos.iguais(antes.get(c), depois.get(c)));
   }
 
   public Veiculo obter(UUID id) {

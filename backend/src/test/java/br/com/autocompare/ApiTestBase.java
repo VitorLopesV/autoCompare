@@ -1,5 +1,6 @@
 package br.com.autocompare;
 
+import br.com.autocompare.fipe.FipeClient;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
@@ -8,14 +9,19 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.ObjectMapper;
 
 /** Base dos testes de API: aplicação inteira contra PostgreSQL (Testcontainers), banco limpo. */
 @Import(TestcontainersConfiguration.class)
-@SpringBootTest(properties = "autocompare.fotos.dir=target/test-fotos")
+@SpringBootTest(
+    properties = {"autocompare.fotos.dir=target/test-fotos", "autocompare.rotinas.ativas=false"})
 @AutoConfigureMockMvc
 public abstract class ApiTestBase {
+
+  /** Nenhum teste de API acessa a internet: a FIPE é simulada (por padrão, sem correspondência). */
+  @MockitoBean protected FipeClient fipeClient;
 
   @Autowired protected MockMvc mvc;
   @Autowired protected ObjectMapper json;
