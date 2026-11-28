@@ -21,6 +21,7 @@ class ExtratoresTest {
   private final OlxExtrator olx = new OlxExtrator(json);
   private final WebmotorsExtrator webmotors = new WebmotorsExtrator(json);
   private final IcarrosExtrator icarros = new IcarrosExtrator(json);
+  private final NapistaExtrator napista = new NapistaExtrator(json);
 
   private static Document pagina(String arquivo, String url) throws IOException {
     String html =
@@ -68,6 +69,28 @@ class ExtratoresTest {
     assertThat(r.localizacao()).isEqualTo("Duque de Caxias - RJ");
     assertThat(r.obrigatoriosAusentes()).isEmpty();
     assertThat(olx.fotos(p)).isNotEmpty();
+  }
+
+  @Test
+  void napistaLeAOfertaEmbutidaNaPagina() throws IOException {
+    String url = "https://napista.com.br/anuncios/exemplo";
+    Document p = pagina("napista-renegade.html", url);
+    Rascunho r = napista.extrair(p, url);
+
+    assertThat(napista.suporta(URI.create(url))).isTrue();
+    assertThat(r.marca()).isEqualTo("Jeep");
+    assertThat(r.modelo()).isEqualTo("Renegade");
+    assertThat(r.versao()).isEqualTo("1.8 Sport Auto");
+    assertThat(r.ano()).isEqualTo(2021);
+    assertThat(r.quilometragem()).isEqualTo(68000);
+    assertThat(r.cambio()).isEqualTo(Cambio.AUTOMATICO);
+    assertThat(r.combustivel()).isEqualTo(Combustivel.FLEX);
+    assertThat(r.cor()).isEqualTo("Branco");
+    assertThat(r.valorAnunciado()).isEqualByComparingTo("74990.00");
+    assertThat(r.localizacao()).isEqualTo("Rio de Janeiro - RJ");
+    assertThat(r.obrigatoriosAusentes()).isEmpty();
+    assertThat(napista.fotos(p)).isNotEmpty();
+    assertThat(napista.anuncioRemovido(p)).isFalse();
   }
 
   @Test

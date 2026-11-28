@@ -107,7 +107,7 @@ export function ImportarModal({
             disabled={importar.isPending}
           />
         </Field>
-        <p className="muted t-cap">Funciona com anúncios da OLX, Webmotors e iCarros.</p>
+        <p className="muted t-cap">Funciona com anúncios da OLX, Webmotors, iCarros e Napista.</p>
 
         {importar.isError && (
           <Alert tone="warn">
