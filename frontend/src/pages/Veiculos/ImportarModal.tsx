@@ -107,7 +107,10 @@ export function ImportarModal({
             disabled={importar.isPending}
           />
         </Field>
-        <p className="muted t-cap">Funciona com anúncios da OLX, Webmotors, iCarros e Napista.</p>
+        <Alert tone="info">
+          Ao colar o link de um anúncio da <strong>OLX</strong> ou da <strong>Napista</strong>, os
+          dados do veículo e as fotos são preenchidos automaticamente. Confira tudo antes de salvar.
+        </Alert>
 
         {importar.isError && (
           <Alert tone="warn">

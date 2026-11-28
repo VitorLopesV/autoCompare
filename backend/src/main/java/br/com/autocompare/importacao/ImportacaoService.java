@@ -15,7 +15,7 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class ImportacaoService {
 
-  private static final String PLATAFORMAS = "OLX, Webmotors, iCarros e Napista";
+  private static final String PLATAFORMAS = "OLX e Napista";
 
   private final List<Extrator> extratores;
   private final BaixadorDePagina baixador;
