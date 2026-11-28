@@ -837,10 +837,10 @@ Os seguintes requisitos deverão orientar a construção da aplicação:
 
 - As regras de negócio deverão ser organizadas de maneira que possam ser evoluídas sem comprometer os demais módulos.
 
-### Segurança
+### Acesso
 
-- Os registros deverão ser protegidos contra acessos não autorizados.
-- As operações de cadastro, edição e exclusão deverão respeitar as permissões do usuário.
+- A aplicação não terá login, senha nem contas de usuário: ela abrirá direto nos painéis.
+- Todos os registros ficarão disponíveis para quem usar a aplicação.
 
 ---
 
