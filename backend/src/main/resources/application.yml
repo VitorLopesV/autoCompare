@@ -1,0 +1,34 @@
+# Configuração do back-end do AutoCompare.
+# Tudo que muda de máquina para máquina vem de variáveis de ambiente ou do arquivo backend/.env
+# (que não vai para o Git). Veja backend/.env.example.
+spring:
+  application:
+    name: autocompare-backend
+  config:
+    import: optional:file:.env[.properties]
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/autocompare}
+    username: ${DB_USER:autocompare}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      # O esquema do banco é responsabilidade do Flyway (src/main/resources/db/migration).
+      ddl-auto: validate
+  flyway:
+    locations: classpath:db/migration
+
+server:
+  port: ${PORT:8080}
+
+autocompare:
+  cors:
+    # Endereços do front-end que podem chamar a API, separados por vírgula:
+    # o Vite em desenvolvimento e o site publicado na Vercel.
+    origins: ${CORS_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

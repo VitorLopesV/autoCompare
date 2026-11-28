@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import { Icon, type IconName } from '../components/Icon';
+import { ServerOfflineBanner, ServerStatusCard, useServerStatus } from '../components/ServerStatus';
 
 /** Os três painéis do AutoCompare. Não há painel de Dashboard. */
 export const PANELS: { to: string; label: string; icon: IconName }[] = [
@@ -13,6 +14,7 @@ export const PANELS: { to: string; label: string; icon: IconName }[] = [
  * e barra superior no celular (o CSS do design system cuida das três).
  */
 export function AppLayout() {
+  const server = useServerStatus();
   return (
     <div className="app">
       <aside className="side">
@@ -37,9 +39,17 @@ export function AppLayout() {
             </NavLink>
           ))}
         </nav>
+        <div className="side-foot">
+          <ServerStatusCard state={server.state} />
+        </div>
       </aside>
       <main className="main">
         <div className="container">
+          <ServerOfflineBanner
+            state={server.state}
+            onRetry={server.retry}
+            retrying={server.retrying}
+          />
           <Outlet />
         </div>
       </main>

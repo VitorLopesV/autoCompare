@@ -1,11 +1,13 @@
 /**
  * Cliente HTTP do AutoCompare.
  *
- * - Prefixa `/api` (em desenvolvimento o Vite repassa para o back-end).
+ * - Em desenvolvimento chama `/api`, que o Vite repassa para o back-end.
+ * - No site publicado (Vercel) chama `VITE_API_URL` (http://localhost:8080/api): o back-end
+ *   roda no computador de quem usa o AutoCompare.
  * - Converte respostas de erro em `ApiError` com uma mensagem pronta para a tela.
  */
 
-export const API_BASE = '/api';
+export const API_BASE = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '');
 
 export class ApiError extends Error {
   readonly status: number;
