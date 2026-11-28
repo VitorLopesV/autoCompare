@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { api, ApiError, onUnauthorized, tokenStore } from './api';
+import { api, ApiError } from './api';
 
 function respond(status: number, body?: unknown) {
   return vi.fn().mockResolvedValue(
@@ -11,14 +11,13 @@ function respond(status: number, body?: unknown) {
 }
 
 describe('cliente da API', () => {
-  it('prefixa /api e envia o token', async () => {
+  it('prefixa /api e envia o corpo em JSON', async () => {
     const fetchMock = respond(200, { ok: true });
     vi.stubGlobal('fetch', fetchMock);
-    tokenStore.set('abc');
     await expect(api.post('/veiculos', { marca: 'Honda' })).resolves.toEqual({ ok: true });
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe('/api/veiculos');
-    expect(new Headers(init.headers).get('Authorization')).toBe('Bearer abc');
+    expect(new Headers(init.headers).get('Content-Type')).toBe('application/json');
     expect(init.body).toBe('{"marca":"Honda"}');
   });
 
@@ -38,17 +37,6 @@ describe('cliente da API', () => {
     const err = await api.get('/x').catch((e: unknown) => e);
     expect(err).toBeInstanceOf(ApiError);
     expect((err as ApiError).isNetwork).toBe(true);
-  });
-
-  it('em 401 apaga o token e avisa quem escuta', async () => {
-    vi.stubGlobal('fetch', respond(401));
-    tokenStore.set('velho');
-    const listener = vi.fn();
-    const stop = onUnauthorized(listener);
-    await expect(api.get('/x')).rejects.toMatchObject({ status: 401 });
-    expect(listener).toHaveBeenCalledTimes(1);
-    expect(tokenStore.get()).toBeNull();
-    stop();
   });
 
   it('204 devolve undefined', async () => {

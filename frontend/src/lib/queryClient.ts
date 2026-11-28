@@ -13,7 +13,6 @@ export function createQueryClient() {
   const client: QueryClient = new QueryClient({
     queryCache: new QueryCache({
       onError: (error, query) => {
-        if (error instanceof ApiError && error.isUnauthorized) return;
         if (query.state.data !== undefined)
           notify.error('Não foi possível atualizar', errorMessage(error));
       },
@@ -21,7 +20,6 @@ export function createQueryClient() {
     mutationCache: new MutationCache({
       onError: (error, _vars, _ctx, mutation) => {
         if (mutation.meta?.silent) return;
-        if (error instanceof ApiError && error.isUnauthorized) return;
         notify.error('Não foi possível salvar', errorMessage(error));
       },
     }),
