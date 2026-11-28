@@ -6,4 +6,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface FotoRepository extends JpaRepository<Foto, UUID> {
   List<Foto> findByVeiculoIdOrderByOrdemAscCriadoEmAsc(UUID veiculoId);
+
+  List<Foto> findByVeiculoIdInOrderByOrdemAscCriadoEmAsc(java.util.Collection<UUID> veiculoIds);
 }
