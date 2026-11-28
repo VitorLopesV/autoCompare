@@ -1,12 +1,88 @@
+import { useCallback, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Button } from '../components/Button';
-import { Alert, EmptyState } from '../components/Feedback';
-import { Modal, useDisclosure } from '../components/Modal';
+import { ConfirmModal } from '../components/ConfirmModal';
+import { EmptyState } from '../components/Feedback';
+import { useDisclosure } from '../components/Modal';
+import { QueryState } from '../components/QueryState';
 import { PageHeader } from '../layout/PageHeader';
+import { notify } from '../lib/toast';
+import { useTodosVeiculos } from './Veiculos/api';
+import {
+  useDuplicarRegistro,
+  useExcluirRegistro,
+  useInstituicoes,
+  useRegistrosFinanceiros,
+  type FiltrosRegistros as Filtros,
+} from './Financeiro/api';
+import { FiltrosRegistros } from './Financeiro/FiltrosRegistros';
+import { InstituicoesModal } from './Financeiro/InstituicoesModal';
+import { ListaRegistros } from './Financeiro/ListaRegistros';
+import { RegistroFormModal } from './Financeiro/RegistroFormModal';
+import {
+  STATUS_PROPOSTA,
+  TIPOS,
+  codigoDoRegistro,
+  type Registro,
+  type TipoRegistro,
+} from './Financeiro/types';
+import { VinculoModal } from './Financeiro/VinculoModal';
 
-/** Painel Financeiro. Registros e instituições chegam na #14; comparação financeira na #15. */
+type FormularioAberto = { tipo: TipoRegistro; registro: Registro | null };
+
+/** Painel Financeiro: lista única de simulações e propostas, instituições e vínculo com veículos. */
 export function FinanceiroPage() {
-  const simulacao = useDisclosure();
-  const proposta = useDisclosure();
+  const [params, setParams] = useSearchParams();
+  const filtros: Filtros = useMemo(() => {
+    const tipo = params.get('tipo');
+    const status = params.get('status');
+    return {
+      tipo: TIPOS.some((t) => t.value === tipo) ? (tipo as TipoRegistro) : '',
+      instituicaoId: params.get('instituicao') ?? '',
+      status: STATUS_PROPOSTA.some((s) => s.value === status) ? (status as Filtros['status']) : '',
+      veiculoId: params.get('veiculo') ?? '',
+      page: Math.max(0, Number(params.get('pagina') ?? 0) || 0),
+    };
+  }, [params]);
+
+  const alterar = useCallback(
+    (mudancas: Partial<Record<keyof Filtros | 'pagina', string | null>>) => {
+      setParams(
+        (atual) => {
+          const novo = new URLSearchParams(atual);
+          const nomes: Record<string, string> = {
+            instituicaoId: 'instituicao',
+            veiculoId: 'veiculo',
+          };
+          for (const [chave, valor] of Object.entries(mudancas)) {
+            const nome = nomes[chave] ?? chave;
+            if (valor) novo.set(nome, valor);
+            else novo.delete(nome);
+          }
+          if (!('pagina' in mudancas)) novo.delete('pagina');
+          return novo;
+        },
+        { replace: true },
+      );
+    },
+    [setParams],
+  );
+  const temFiltro = Boolean(
+    filtros.tipo || filtros.instituicaoId || filtros.status || filtros.veiculoId,
+  );
+
+  const consulta = useRegistrosFinanceiros(filtros);
+  const instituicoes = useInstituicoes();
+  const veiculos = useTodosVeiculos();
+  const duplicar = useDuplicarRegistro();
+  const excluir = useExcluirRegistro();
+
+  const instituicoesModal = useDisclosure();
+  const [formulario, setFormulario] = useState<FormularioAberto | null>(null);
+  const [vinculando, setVinculando] = useState<Registro | null>(null);
+  const [excluindo, setExcluindo] = useState<Registro | null>(null);
+
+  const semRegistros = consulta.isSuccess && consulta.data.total === 0 && !temFiltro;
 
   return (
     <div className="page">
@@ -15,60 +91,134 @@ export function FinanceiroPage() {
         summary="Simulações e propostas de financiamento em uma lista só."
         actions={
           <>
-            <Button icon="mail" onClick={proposta.open}>
+            <Button icon="wallet" onClick={instituicoesModal.open}>
+              Instituições
+            </Button>
+            <Button icon="mail" onClick={() => setFormulario({ tipo: 'PROPOSTA', registro: null })}>
               Registrar proposta
             </Button>
-            <Button variant="primary" icon="calculator" onClick={simulacao.open}>
+            <Button
+              variant="primary"
+              icon="calculator"
+              onClick={() => setFormulario({ tipo: 'SIMULACAO', registro: null })}
+            >
               Nova simulação
             </Button>
           </>
         }
       />
-      <EmptyState
-        hero
-        icon="calculator"
-        title="Simule um financiamento"
-        actions={
-          <>
-            <Button onClick={proposta.open}>Registrar proposta</Button>
-            <Button variant="primary" onClick={simulacao.open}>
-              Nova simulação
-            </Button>
-          </>
-        }
-      >
-        Ou registre a proposta que você recebeu do banco. O veículo é opcional.
-      </EmptyState>
 
-      <Modal
-        open={simulacao.isOpen}
-        onClose={simulacao.close}
-        icon="calculator"
-        title="Nova simulação"
-        description="Informe os dados e veja os resultados calculados."
-        size="lg"
-        footer={
-          <Button variant="ghost" className="ml-auto" onClick={simulacao.close}>
-            Fechar
-          </Button>
+      {!semRegistros && (
+        <FiltrosRegistros
+          filtros={filtros}
+          instituicoes={instituicoes.data ?? []}
+          veiculos={veiculos.data?.itens ?? []}
+          onAlterar={alterar}
+          onLimpar={() =>
+            alterar({ tipo: null, instituicaoId: null, status: null, veiculoId: null })
+          }
+        />
+      )}
+
+      <QueryState
+        query={consulta}
+        errorTitle="Não foi possível carregar os registros"
+        isEmpty={(d) => d.total === 0}
+        empty={
+          temFiltro ? (
+            <EmptyState
+              icon="search"
+              title="Nenhum registro com esses filtros"
+              actions={
+                <Button
+                  icon="x"
+                  onClick={() =>
+                    alterar({ tipo: null, instituicaoId: null, status: null, veiculoId: null })
+                  }
+                >
+                  Limpar filtros
+                </Button>
+              }
+            >
+              Mude ou limpe os filtros para ver os outros registros.
+            </EmptyState>
+          ) : (
+            <EmptyState
+              hero
+              icon="calculator"
+              title="Simule um financiamento"
+              actions={
+                <>
+                  <Button onClick={() => setFormulario({ tipo: 'PROPOSTA', registro: null })}>
+                    Registrar proposta
+                  </Button>
+                  <Button
+                    variant="primary"
+                    onClick={() => setFormulario({ tipo: 'SIMULACAO', registro: null })}
+                  >
+                    Nova simulação
+                  </Button>
+                </>
+              }
+            >
+              Ou registre a proposta que você recebeu do banco. O veículo é opcional.
+            </EmptyState>
+          )
         }
       >
-        <Alert tone="info">A simulação própria será implementada na issue #14.</Alert>
-      </Modal>
-      <Modal
-        open={proposta.isOpen}
-        onClose={proposta.close}
-        icon="mail"
-        title="Registrar proposta recebida"
-        size="lg"
-        footer={
-          <Button variant="ghost" className="ml-auto" onClick={proposta.close}>
-            Fechar
-          </Button>
-        }
+        {(pagina) => (
+          <ListaRegistros
+            pagina={pagina}
+            onIrParaPagina={(p) => alterar({ pagina: p > 0 ? String(p) : null })}
+            acoes={{
+              onEditar: (r) => setFormulario({ tipo: r.tipo, registro: r }),
+              onDuplicar: (r) =>
+                duplicar.mutate(r.id, {
+                  onSuccess: (nova) =>
+                    notify.success('Registro duplicado', `Criado ${codigoDoRegistro(nova.id)}.`),
+                }),
+              onExcluir: setExcluindo,
+              onVincular: setVinculando,
+            }}
+          />
+        )}
+      </QueryState>
+
+      {formulario && (
+        <RegistroFormModal
+          key={formulario.registro?.id ?? formulario.tipo}
+          open
+          tipo={formulario.tipo}
+          registro={formulario.registro}
+          onClose={() => setFormulario(null)}
+        />
+      )}
+      <InstituicoesModal open={instituicoesModal.isOpen} onClose={instituicoesModal.close} />
+      {vinculando && (
+        <VinculoModal
+          key={vinculando.id}
+          registro={vinculando}
+          onClose={() => setVinculando(null)}
+        />
+      )}
+      <ConfirmModal
+        open={excluindo !== null}
+        onClose={() => setExcluindo(null)}
+        title={excluindo ? `Excluir ${codigoDoRegistro(excluindo.id)}?` : 'Excluir registro?'}
+        loading={excluir.isPending}
+        onConfirm={() => {
+          if (!excluindo) return;
+          excluir.mutate(excluindo.id, {
+            onSuccess: () => {
+              setExcluindo(null);
+              notify.success('Registro excluído');
+            },
+          });
+        }}
       >
-        <Alert tone="info">O registro de propostas será implementado na issue #14.</Alert>
-      </Modal>
+        {excluindo?.tipo === 'PROPOSTA' ? 'A proposta' : 'A simulação'} será apagada. Esta ação não
+        pode ser desfeita.
+      </ConfirmModal>
     </div>
   );
 }

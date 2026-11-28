@@ -427,3 +427,28 @@
   gap: 8px;
   align-items: flex-start;
 }
+
+/* Painel Financeiro */
+.acoes-linha {
+  display: flex;
+  gap: 4px;
+  justify-content: flex-end;
+}
+.lista-simples {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.lista-simples-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.lista-simples-item:last-child {
+  border-bottom: 0;
+}

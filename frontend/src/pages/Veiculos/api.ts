@@ -138,3 +138,11 @@ export function useRemoverFoto(veiculoId: string) {
     onSuccess: () => client.invalidateQueries({ queryKey: ['veiculos'] }),
   });
 }
+
+/** Todos os veículos (até 100), para escolher em seletores (vínculo financeiro, comparador). */
+export function useTodosVeiculos() {
+  return useQuery({
+    queryKey: ['veiculos', 'todos'],
+    queryFn: () => api.get<Pagina<Veiculo>>(`/veiculos${toQuery({ size: 100 })}`),
+  });
+}
