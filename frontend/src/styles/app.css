@@ -1,0 +1,214 @@
+/* Complementos do app React sobre ac.css (o CSS do design da issue #1). */
+
+#root {
+  min-height: 100vh;
+}
+.ml-auto {
+  margin-left: auto;
+}
+.calc-val {
+  color: var(--calc);
+}
+@media (max-width: 767px) {
+  /* No celular a barra superior fica com a altura do conteúdo, e o painel ocupa o resto. */
+  .app {
+    align-content: flex-start;
+  }
+}
+
+/* Painel */
+.main > .container {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.page-head-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.page-head-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+@media (max-width: 767px) {
+  .page-head-actions {
+    width: 100%;
+  }
+  .page-head-actions > .btn {
+    flex: 1;
+  }
+}
+
+/* Estados vazio e erro (da tela "Estados gerais") */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 14px;
+  padding: 36px 28px;
+  min-height: 260px;
+}
+.empty-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+}
+.empty-text p {
+  max-width: 440px;
+  font-size: 13px;
+}
+.empty-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.empty-ic {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+}
+.empty-err {
+  border-color: rgba(251, 113, 133, 0.3);
+}
+.empty-hero {
+  flex: 1;
+  min-height: 320px;
+  background:
+    radial-gradient(500px 220px at 50% 0%, rgba(184, 81, 236, 0.08), transparent 70%),
+    var(--surface);
+}
+.empty-hero .t-card {
+  font-size: 18px;
+  line-height: 26px;
+}
+.empty-hero .empty-text p {
+  font-size: 14px;
+}
+.empty-ring {
+  width: 72px;
+  height: 72px;
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+  box-shadow: inset 0 0 0 1px rgba(184, 81, 236, 0.4);
+}
+.kpi-ic.ic-green {
+  background: rgba(52, 211, 153, 0.12);
+  color: var(--income);
+}
+.sk-list {
+  padding: 6px 16px;
+}
+.sk-row {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 0;
+}
+.sk-row:not(:last-child) {
+  border-bottom: 1px solid var(--border);
+}
+
+/* Camada do modal */
+.modal-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 6vh 24px 24px;
+  overflow-y: auto;
+  background:
+    radial-gradient(1000px 520px at 50% -8%, rgba(184, 81, 236, 0.08), transparent 70%),
+    rgba(5, 8, 12, 0.82);
+  animation: fade 0.2s ease both;
+}
+.modal {
+  width: 100%;
+  margin: auto 0;
+}
+.modal:focus {
+  outline: none;
+}
+.modal-sm {
+  max-width: 480px;
+}
+.modal-md {
+  max-width: 640px;
+}
+.modal-lg {
+  max-width: 880px;
+}
+.modal-xl {
+  max-width: 1200px;
+}
+.modal-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.modal-close {
+  margin-left: auto;
+  margin-top: -4px;
+}
+@media (max-width: 767px) {
+  .modal-layer {
+    padding: 0;
+    align-items: stretch;
+  }
+  .modal {
+    border-radius: 0;
+    min-height: 100%;
+    margin: 0;
+  }
+  .modal-foot {
+    border-radius: 0;
+    flex-wrap: wrap;
+  }
+  .modal-body {
+    padding: 20px 16px;
+    flex: 1;
+  }
+  .modal-head {
+    padding: 16px 12px 14px 16px;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Avisos flutuantes */
+.toast-stack {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(380px, calc(100vw - 40px));
+}
+.toast {
+  animation: rise 0.35s var(--ease) both;
+}
+.toast-error {
+  border-color: rgba(251, 113, 133, 0.35);
+}
