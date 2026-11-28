@@ -9,8 +9,12 @@ npm install
 npm run dev        # http://localhost:5173
 ```
 
-O app não tem login: abre direto no painel Veículos. As chamadas a `/api` vão para o back-end em
-`http://localhost:8080` (mude com a variável `VITE_API_PROXY`).
+O app não tem login: abre direto no painel Veículos. Em desenvolvimento, as chamadas a `/api` vão para o
+back-end em `http://localhost:8080` (mude com `VITE_API_PROXY`). No site publicado na Vercel, o build usa
+`VITE_API_URL` de `.env.production` (`http://localhost:8080/api`): o back-end roda no computador de quem usa.
+A barra lateral mostra se o servidor está ligado; se não estiver, uma faixa explica como ligar.
+
+Como rodar tudo junto (banco, back-end e front-end): [docs/DESENVOLVIMENTO.md](../docs/DESENVOLVIMENTO.md).
 
 ```bash
 npm test           # testes (Vitest + Testing Library)

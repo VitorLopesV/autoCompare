@@ -13,6 +13,7 @@ export function createQueryClient() {
   const client: QueryClient = new QueryClient({
     queryCache: new QueryCache({
       onError: (error, query) => {
+        if (query.meta?.silent) return;
         if (query.state.data !== undefined)
           notify.error('Não foi possível atualizar', errorMessage(error));
       },
@@ -40,6 +41,7 @@ export function createQueryClient() {
 
 declare module '@tanstack/react-query' {
   interface Register {
+    queryMeta: { silent?: boolean };
     mutationMeta: { silent?: boolean };
   }
 }

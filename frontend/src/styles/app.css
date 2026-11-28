@@ -212,3 +212,50 @@
 .toast-error {
   border-color: rgba(251, 113, 133, 0.35);
 }
+
+/* Estado do servidor (back-end no computador do usuário) */
+.server-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--surface-raised);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.server-card-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.server-online {
+  background: rgba(52, 211, 153, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.2);
+}
+.server-offline,
+.server-db-offline {
+  background: rgba(251, 113, 133, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(251, 113, 133, 0.24);
+}
+.server-banner {
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.server-banner-text {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.server-banner code {
+  white-space: nowrap;
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.3);
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .server-card {
+    display: none;
+  }
+}

@@ -1,5 +1,7 @@
 # AutoCompare
 
+> **Para rodar o projeto:** veja [docs/DESENVOLVIMENTO.md](docs/DESENVOLVIMENTO.md). Front-end em React (publicado na Vercel), back-end em Java/Spring Boot e PostgreSQL rodando no seu computador. O restante deste README é a especificação do produto.
+
 ## 1. Visão geral
 
 O **AutoCompare** é uma aplicação web desenvolvida para auxiliar o usuário na organização, análise e comparação de veículos disponíveis para compra.
