@@ -465,3 +465,66 @@
   position: sticky;
   bottom: 12px;
 }
+
+/* ---- Comparador de veículos (#16) ---- */
+.sel-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  flex: 1;
+}
+.tabela-comparacao tr.grupo th {
+  background: var(--surface-2, rgba(255, 255, 255, 0.04));
+  text-align: left;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.pesos-lista {
+  list-style: none;
+  margin: 8px 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 6px 24px;
+}
+.pesos-lista li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.pesos-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+.ranking {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+.ranking-item {
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
+  border-radius: 12px;
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+}
+.ranking-topo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ranking-pos {
+  font-size: 20px;
+  font-weight: 700;
+  min-width: 36px;
+}
+.ranking-nota {
+  margin-left: auto;
+  font-weight: 600;
+}
