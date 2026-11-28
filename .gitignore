@@ -1,0 +1,17 @@
+# Configuração local do Claude Code (caminhos desta máquina)
+.claude/
+
+# Dependências e builds
+node_modules/
+dist/
+coverage/
+
+# Variáveis de ambiente locais
+.env
+.env.*.local
+
+# Sistema e IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
