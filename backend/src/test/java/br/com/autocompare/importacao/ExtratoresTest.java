@@ -52,6 +52,25 @@ class ExtratoresTest {
   }
 
   @Test
+  void olxLeAPaginaNoFormatoAtualDoSite() throws IOException {
+    String url = "https://rj.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/ford-focus-2017-1";
+    Document p = pagina("olx-formato-atual.html", url);
+    Rascunho r = olx.extrair(p, url);
+
+    assertThat(r.marca()).isEqualTo("Ford");
+    assertThat(r.modelo()).startsWith("Focus");
+    assertThat(r.ano()).isEqualTo(2017);
+    assertThat(r.quilometragem()).isEqualTo(76000);
+    assertThat(r.cambio()).isEqualTo(Cambio.MANUAL);
+    assertThat(r.combustivel()).isEqualTo(Combustivel.FLEX);
+    assertThat(r.cor()).isEqualTo("Prata");
+    assertThat(r.valorAnunciado()).isEqualByComparingTo("62000.00");
+    assertThat(r.localizacao()).isEqualTo("Duque de Caxias - RJ");
+    assertThat(r.obrigatoriosAusentes()).isEmpty();
+    assertThat(olx.fotos(p)).isNotEmpty();
+  }
+
+  @Test
   void webmotorsLeOsDadosEstruturadosJsonLd() throws IOException {
     String url = "https://www.webmotors.com.br/comprar/toyota/corolla/123";
     Document p = pagina("webmotors-corolla.html", url);

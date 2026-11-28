@@ -83,15 +83,26 @@ public class OlxExtrator extends ExtratorBase {
     }
   }
 
+  /**
+   * O anúncio vem em {@code <script id="initial-data" data-json="...">} (formato atual da OLX, com
+   * {@code ad} na raiz) ou, em páginas antigas, em {@code __NEXT_DATA__}.
+   */
   private JsonNode anuncio(Document pagina) {
-    Element script = pagina.selectFirst("script#__NEXT_DATA__");
-    if (script == null) {
-      return tools.jackson.databind.node.MissingNode.getInstance();
-    }
     try {
-      return json.readTree(script.data()).path("props").path("pageProps").path("ad");
+      Element dados = pagina.selectFirst("script#initial-data[data-json]");
+      if (dados != null) {
+        JsonNode ad = json.readTree(dados.attr("data-json")).path("ad");
+        if (!ad.isMissingNode()) {
+          return ad;
+        }
+      }
+      Element script = pagina.selectFirst("script#__NEXT_DATA__");
+      if (script != null) {
+        return json.readTree(script.data()).path("props").path("pageProps").path("ad");
+      }
     } catch (RuntimeException e) {
-      return tools.jackson.databind.node.MissingNode.getInstance();
+      // dados malformados: segue sem eles
     }
+    return tools.jackson.databind.node.MissingNode.getInstance();
   }
 }
