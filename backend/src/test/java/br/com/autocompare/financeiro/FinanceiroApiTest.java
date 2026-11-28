@@ -16,7 +16,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 
-class FinanceiroApiTest extends ApiTestBase {
+public class FinanceiroApiTest extends ApiTestBase {
 
   // ---------- helpers ----------
 
@@ -40,7 +40,8 @@ class FinanceiroApiTest extends ApiTestBase {
     return id(enviar("/api/veiculos", veiculo(marca, modelo, 2020, 100000), 201));
   }
 
-  static Map<String, Object> simulacao(double veiculo, double entrada, double taxa, int parcelas) {
+  public static Map<String, Object> simulacao(
+      double veiculo, double entrada, double taxa, int parcelas) {
     Map<String, Object> m = new LinkedHashMap<>();
     m.put("tipo", "SIMULACAO");
     m.put("valorVeiculo", veiculo);
@@ -50,7 +51,7 @@ class FinanceiroApiTest extends ApiTestBase {
     return m;
   }
 
-  static Map<String, Object> proposta(
+  public static Map<String, Object> proposta(
       String instituicaoId,
       double veiculo,
       double entrada,

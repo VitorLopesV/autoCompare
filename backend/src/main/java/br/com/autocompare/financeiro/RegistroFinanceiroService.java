@@ -144,6 +144,24 @@ public class RegistroFinanceiroService {
     return resposta(registros.save(r));
   }
 
+  /** Vários registros, na ordem pedida; falha se algum não existir. */
+  @Transactional(readOnly = true)
+  public List<RegistroResposta> buscarVarios(List<UUID> ids) {
+    Map<UUID, RegistroFinanceiro> achados =
+        registros.findAllById(ids).stream()
+            .collect(Collectors.toMap(RegistroFinanceiro::getId, Function.identity()));
+    List<RegistroFinanceiro> lista = new ArrayList<>();
+    for (UUID id : ids) {
+      RegistroFinanceiro r = achados.get(id);
+      if (r == null) {
+        throw new NaoEncontradoException("Registro financeiro não encontrado: " + id);
+      }
+      lista.add(r);
+    }
+    Resolvedor resolvedor = new Resolvedor(lista);
+    return lista.stream().map(resolvedor::resposta).toList();
+  }
+
   public RegistroFinanceiro obter(UUID id) {
     return registros
         .findById(id)
