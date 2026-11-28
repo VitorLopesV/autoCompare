@@ -259,3 +259,171 @@
     display: none;
   }
 }
+
+/* Painel Veículos */
+.link-btn {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.link-btn:hover {
+  color: var(--brand-ink);
+  text-decoration: underline;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.vp-layout {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  flex: 1;
+  min-height: 0;
+}
+.vp-main {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.filters-veiculos {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 14px;
+}
+.filtros-linha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.filtros-estados,
+.filtros-vista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.filtros-vista {
+  margin-left: auto;
+}
+.grade-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+.vcard-foto,
+.thumb-img {
+  object-fit: cover;
+  width: 100%;
+}
+.linha-veiculo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.hist-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  max-height: calc(100vh - 140px);
+  overflow-y: auto;
+}
+.hist-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.hist-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+@media (min-width: 1340px) {
+  .hist-open {
+    display: none;
+  }
+}
+.veiculo-form,
+.detalhes {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.form-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.detalhes-topo {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.dados {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px 20px;
+  margin: 0;
+}
+.dado dd {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}
+.galeria {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.galeria-img {
+  width: 100%;
+  max-height: 420px;
+  object-fit: contain;
+  border-radius: 12px;
+  background: var(--surface-raised);
+}
+.galeria-miniaturas {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.galeria-mini {
+  border: 2px solid transparent;
+  border-radius: 8px;
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+  background: none;
+}
+.galeria-mini.is-on {
+  border-color: var(--brand-line);
+}
+.galeria-mini img {
+  display: block;
+  width: 72px;
+  height: 52px;
+  object-fit: cover;
+}
+.fipe-indisponivel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}

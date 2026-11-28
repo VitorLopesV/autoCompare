@@ -19,7 +19,15 @@ const json = (status: number, body: unknown) =>
 
 describe('estado do servidor', () => {
   it('mostra servidor conectado quando o back-end responde', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json(200, { status: 'ok', banco: 'ok' })));
+    // O painel Veículos também consulta a API: cada chamada recebe uma resposta nova.
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockImplementation(async () =>
+          json(200, { status: 'ok', banco: 'ok', itens: [], pagina: 0, tamanho: 20, total: 0 }),
+        ),
+    );
     renderApp();
     expect(await screen.findByText('Servidor conectado')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
