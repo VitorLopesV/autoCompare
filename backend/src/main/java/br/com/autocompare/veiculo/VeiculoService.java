@@ -27,6 +27,7 @@ public class VeiculoService {
   private final FotoArmazenamento armazenamento;
   private final HistoricoService historico;
   private final FipeService fipe;
+  private final FotoService fotoService;
 
   @Transactional(readOnly = true)
   public Pagina<VeiculoResposta> listar(VeiculoFiltro filtro, Pageable pageable) {
@@ -53,6 +54,7 @@ public class VeiculoService {
     v = veiculos.save(v);
     historico.registrar(v, "Cadastro", null, "Veículo cadastrado", OrigemAlteracao.MANUAL);
     fipe.atualizar(v);
+    fotoService.adotarImportadas(v, entrada.fotosImportadas());
     return resposta(v);
   }
 

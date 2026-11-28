@@ -49,4 +49,5 @@ public record VeiculoEntrada(
     @Min(value = 1, message = "Informe 1 ou mais proprietários.") Integer quantidadeProprietarios,
     Documentacao documentacao,
     String observacoes,
-    List<String> camposAutomaticos) {}
+    List<String> camposAutomaticos,
+    List<String> fotosImportadas) {}

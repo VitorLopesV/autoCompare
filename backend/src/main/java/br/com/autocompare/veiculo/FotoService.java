@@ -71,6 +71,26 @@ public class FotoService {
     return gravar(veiculo, nomeOriginal, bytes, origem);
   }
 
+  /** Passa para o veículo as fotos de um rascunho de importação (origem automática). */
+  @Transactional
+  public void adotarImportadas(Veiculo veiculo, List<String> tokens) {
+    if (tokens == null) {
+      return;
+    }
+    int numero = 1;
+    for (String token : tokens) {
+      byte[] bytes;
+      try {
+        bytes = armazenamento.lerTemporaria(token);
+      } catch (NaoEncontradoException e) {
+        continue; // foto de rascunho expirada: o cadastro segue sem ela
+      }
+      String extensao = token.substring(token.lastIndexOf('.') + 1);
+      adicionar(veiculo, "anuncio-" + numero++ + "." + extensao, bytes, OrigemDado.AUTOMATICO);
+      armazenamento.apagarTemporaria(token);
+    }
+  }
+
   @Transactional
   public void remover(UUID veiculoId, UUID fotoId) {
     Veiculo veiculo = exigirVeiculo(veiculoId);
@@ -128,7 +148,7 @@ public class FotoService {
   }
 
   /** Descobre o tipo pelo conteúdo do arquivo (não confia no nome nem no cabeçalho enviado). */
-  static String detectarTipo(byte[] b) {
+  public static String detectarTipo(byte[] b) {
     if (b.length >= 3 && (b[0] & 0xFF) == 0xFF && (b[1] & 0xFF) == 0xD8 && (b[2] & 0xFF) == 0xFF) {
       return "image/jpeg";
     }

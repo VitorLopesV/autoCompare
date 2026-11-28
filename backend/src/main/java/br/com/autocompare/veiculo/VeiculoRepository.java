@@ -7,6 +7,8 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 public interface VeiculoRepository
     extends JpaRepository<Veiculo, UUID>, JpaSpecificationExecutor<Veiculo> {
 
+  java.util.List<Veiculo> findByLinkAnuncioIsNotNull();
+
   java.util.List<Veiculo> findByFipeConsultadoEmIsNullOrFipeConsultadoEmBefore(
       java.time.OffsetDateTime limite);
 }

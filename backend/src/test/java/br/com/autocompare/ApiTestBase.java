@@ -1,6 +1,8 @@
 package br.com.autocompare;
 
 import br.com.autocompare.fipe.FipeClient;
+import br.com.autocompare.importacao.BaixadorDeImagens;
+import br.com.autocompare.importacao.BaixadorDePagina;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
@@ -22,6 +24,11 @@ public abstract class ApiTestBase {
 
   /** Nenhum teste de API acessa a internet: a FIPE é simulada (por padrão, sem correspondência). */
   @MockitoBean protected FipeClient fipeClient;
+
+  /** Importação e monitoramento também não acessam a internet nos testes. */
+  @MockitoBean protected BaixadorDePagina baixadorDePagina;
+
+  @MockitoBean protected BaixadorDeImagens baixadorDeImagens;
 
   @Autowired protected MockMvc mvc;
   @Autowired protected ObjectMapper json;
