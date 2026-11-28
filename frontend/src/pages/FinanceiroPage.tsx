@@ -15,6 +15,8 @@ import {
   useRegistrosFinanceiros,
   type FiltrosRegistros as Filtros,
 } from './Financeiro/api';
+import { ComparacaoModal } from './Financeiro/Comparacao/ComparacaoModal';
+import { ComparacoesSalvasModal } from './Financeiro/Comparacao/ComparacoesSalvasModal';
 import { FiltrosRegistros } from './Financeiro/FiltrosRegistros';
 import { InstituicoesModal } from './Financeiro/InstituicoesModal';
 import { ListaRegistros } from './Financeiro/ListaRegistros';
@@ -78,6 +80,15 @@ export function FinanceiroPage() {
   const excluir = useExcluirRegistro();
 
   const instituicoesModal = useDisclosure();
+  const salvasModal = useDisclosure();
+  const [selecionados, setSelecionados] = useState<ReadonlySet<string>>(new Set());
+  const [comparando, setComparando] = useState(false);
+  const alternarSelecao = (id: string) =>
+    setSelecionados((atual) => {
+      const novo = new Set(atual);
+      if (!novo.delete(id)) novo.add(id);
+      return novo;
+    });
   const [formulario, setFormulario] = useState<FormularioAberto | null>(null);
   const [vinculando, setVinculando] = useState<Registro | null>(null);
   const [excluindo, setExcluindo] = useState<Registro | null>(null);
@@ -91,6 +102,9 @@ export function FinanceiroPage() {
         summary="Simulações e propostas de financiamento em uma lista só."
         actions={
           <>
+            <Button icon="scale" onClick={salvasModal.open}>
+              Comparações salvas
+            </Button>
             <Button icon="wallet" onClick={instituicoesModal.open}>
               Instituições
             </Button>
@@ -169,6 +183,8 @@ export function FinanceiroPage() {
         {(pagina) => (
           <ListaRegistros
             pagina={pagina}
+            selecionados={selecionados}
+            onAlternarSelecao={alternarSelecao}
             onIrParaPagina={(p) => alterar({ pagina: p > 0 ? String(p) : null })}
             acoes={{
               onEditar: (r) => setFormulario({ tipo: r.tipo, registro: r }),
@@ -184,6 +200,31 @@ export function FinanceiroPage() {
         )}
       </QueryState>
 
+      {selecionados.size > 0 && (
+        <div className="card selbar" role="region" aria-label="Registros selecionados">
+          <span>
+            {selecionados.size}{' '}
+            {selecionados.size === 1 ? 'registro selecionado' : 'registros selecionados'}
+          </span>
+          <Button className="ml-auto" variant="ghost" onClick={() => setSelecionados(new Set())}>
+            Limpar seleção
+          </Button>
+          <Button
+            variant="primary"
+            icon="scale"
+            disabled={selecionados.size < 2}
+            title={selecionados.size < 2 ? 'Selecione ao menos 2 registros' : undefined}
+            onClick={() => setComparando(true)}
+          >
+            Comparar
+          </Button>
+        </div>
+      )}
+
+      {comparando && (
+        <ComparacaoModal registroIds={[...selecionados]} onClose={() => setComparando(false)} />
+      )}
+      <ComparacoesSalvasModal open={salvasModal.isOpen} onClose={salvasModal.close} />
       {formulario && (
         <RegistroFormModal
           key={formulario.registro?.id ?? formulario.tipo}
@@ -210,6 +251,11 @@ export function FinanceiroPage() {
           if (!excluindo) return;
           excluir.mutate(excluindo.id, {
             onSuccess: () => {
+              setSelecionados((atual) => {
+                const novo = new Set(atual);
+                novo.delete(excluindo.id);
+                return novo;
+              });
               setExcluindo(null);
               notify.success('Registro excluído');
             },

@@ -452,3 +452,16 @@
 .lista-simples-item:last-child {
   border-bottom: 0;
 }
+.tabela-comparacao th[scope='row'] {
+  text-align: left;
+  font-weight: 600;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+.tabela-comparacao td.best {
+  background: rgba(52, 211, 153, 0.08);
+}
+.selbar {
+  position: sticky;
+  bottom: 12px;
+}
